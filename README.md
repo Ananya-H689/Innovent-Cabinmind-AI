@@ -62,7 +62,7 @@ Brain: **ESP32** running sensor fusion and risk scoring **on the seat itself**.
 
 - **Random Forest** (scikit-learn, 200 trees) classifies risk as `normal / watch / warning / critical`
 - Inputs: heart rate, GSR, movement, cabin temperature, ambient noise
-- **90.3% accuracy · 86.4% macro F1** on a held-out test set of **6,000 synthetic readings**
+- **90.3% accuracy · 86.4% macro F1** on a held-out test set of **1,200 readings** (from 6,000 synthetic)
 - Feature importance exposed, so every alert is **explainable**, not a black box
 - Extra intent model powers the crew **Copilot**
 
