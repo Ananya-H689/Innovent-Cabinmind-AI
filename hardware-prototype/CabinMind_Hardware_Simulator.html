@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CabinMind AI — Virtual Hardware Simulator</title>
+<style>
+:root{--navy-deep:#070A20;--navy:#141A45;--panel:#161C4A;--teal:#1FB6C9;--amber:#E8A33D;--ice:#CADCFC;--muted:#8A93C7;--crit:#FF5470;--ok:#2ED9A3;--border:rgba(255,255,255,.08)}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Segoe UI',Arial,sans-serif;background:radial-gradient(circle at 15% 0%,#131A55 0%,#05071B 60%);color:var(--ice);min-height:100vh}
+header{padding:16px 24px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+header h1{margin:0;font-size:18px}
+header .sub{font-size:10.5px;color:var(--teal);letter-spacing:1.5px;font-weight:700;text-transform:uppercase}
+.badge{padding:5px 13px;border-radius:20px;font-weight:700;font-size:11px}
+.badge.normal{background:rgba(46,217,163,.18);color:var(--ok)}
+.badge.warning{background:rgba(232,163,61,.2);color:var(--amber)}
+.badge.critical{background:rgba(255,84,112,.2);color:var(--crit);animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+
+.layout{display:grid;grid-template-columns:1.5fr 1fr;gap:18px;padding:20px 24px}
+@media(max-width:1000px){.layout{grid-template-columns:1fr}}
+
+.board-wrap{position:relative;background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:20px;min-height:520px}
+.board-wrap h2{margin:0 0 14px;font-size:13.5px;color:var(--ice)}
+
+.circuit{position:relative;width:100%;height:440px}
+.node{position:absolute;background:#0e1338;border-radius:12px;padding:10px 12px;text-align:center;width:150px}
+.node .name{font-weight:800;font-size:12px}
+.node .sub{font-size:9px;color:var(--muted);margin-bottom:4px}
+.node .val{font-size:15px;font-weight:800;margin-top:4px;font-family:'Consolas',monospace}
+.node.esp{width:170px;background:#0e1338;border:2px solid var(--teal)}
+.node.mx{top:8px;left:8px;border:2px solid var(--ok)}
+.node.mpu{top:8px;right:8px;border:2px solid var(--ok)}
+.node.gsr{top:180px;left:8px;border:2px solid var(--amber)}
+.node.fsr{top:180px;right:8px;border:2px solid var(--amber)}
+.node.led{top:350px;left:8px;border:2px solid var(--crit)}
+.node.buz{top:350px;right:8px;border:2px solid var(--crit)}
+.node.esp{top:180px;left:50%;transform:translateX(-50%)}
+
+.led-dot{width:26px;height:26px;border-radius:50%;margin:6px auto 0;background:var(--ok);box-shadow:0 0 10px var(--ok)}
+.led-dot.warning{background:var(--amber);box-shadow:0 0 16px var(--amber)}
+.led-dot.critical{background:var(--crit);box-shadow:0 0 22px var(--crit);animation:ledpulse .5s infinite}
+@keyframes ledpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
+.spk-icon{font-size:22px;margin-top:4px;display:inline-block}
+.spk-icon.beep{animation:beep .3s infinite}
+@keyframes beep{0%,100%{transform:scale(1)}50%{transform:scale(1.3)}}
+
+svg.wires{position:absolute;inset:0;pointer-events:none;width:100%;height:100%}
+.wire{stroke-width:2;fill:none;opacity:.55}
+.pulse-dot{r:3.5}
+
+.serial{background:#05070d;border:1px solid var(--border);border-radius:12px;padding:12px 14px;height:170px;overflow-y:auto;font-family:'Consolas',monospace;font-size:11px;color:#6dffb0;margin-top:16px}
+.serial div{opacity:.9;margin-bottom:2px}
+.serial .warn{color:var(--amber)}
+.serial .crit{color:var(--crit);font-weight:700}
+
+.card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:18px;margin-bottom:16px}
+.card h2{margin:0 0 12px;font-size:13.5px}
+.scenario-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.scenario-grid button{background:rgba(255,255,255,.06);border:1px solid var(--border);color:var(--ice);padding:10px 8px;border-radius:9px;cursor:pointer;font-size:11.5px;text-align:left}
+.scenario-grid button:hover{border-color:var(--teal)}
+.scenario-grid button.active{background:var(--teal);color:#04222A;font-weight:700}
+.toprow{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.toprow button{background:var(--teal);border:none;color:#04222A;font-weight:700;padding:8px 14px;border-radius:7px;cursor:pointer;font-size:12px}
+.toprow button.secondary{background:transparent;border:1px solid var(--muted);color:var(--ice)}
+.readout-row{display:flex;justify-content:space-between;font-size:11.5px;padding:6px 0;border-bottom:1px solid var(--border)}
+.readout-row b{color:var(--teal)}
+.note{font-size:10.5px;color:var(--muted);margin-top:10px;line-height:1.5}
+</style>
+</head>
+<body>
+
+<header>
+  <div><h1>🔌 CabinMind AI — Virtual Hardware Simulator</h1><div class="sub">Software-only circuit simulation · Round 2 (no physical rig required)</div></div>
+  <span class="badge normal" id="badge">NORMAL</span>
+</header>
+
+<div class="layout">
+  <div class="board-wrap">
+    <h2>Live Circuit — ESP32 Sensor Fusion Rig</h2>
+    <div class="circuit" id="circuit">
+      <svg class="wires" id="wires"></svg>
+
+      <div class="node mx"><div class="name">MAX30102</div><div class="sub">Heart Rate (PPG)</div><div class="val" id="v-hr">72 bpm</div></div>
+      <div class="node mpu"><div class="name">MPU-6050</div><div class="sub">Movement / IMU</div><div class="val" id="v-mv">0.62</div></div>
+      <div class="node gsr"><div class="name">GSR Module</div><div class="sub">Skin Response</div><div class="val" id="v-gsr">2.1 µS</div></div>
+      <div class="node fsr"><div class="name">FSR-402</div><div class="sub">Seat Pressure</div><div class="val" id="v-fsr">Occupied</div></div>
+      <div class="node esp"><div class="name">ESP32</div><div class="sub">Edge AI · Risk Fusion</div><div class="val" id="v-risk">RISK: 14</div></div>
+      <div class="node led"><div class="name">WS2812 LED</div><div class="sub">Cabin Light (Adapt)</div><div class="led-dot" id="ledDot"></div></div>
+      <div class="node buz"><div class="name">Buzzer</div><div class="sub">Calming Tone (Adapt)</div><span class="spk-icon" id="spkIcon">🔈</span></div>
+    </div>
+    <div class="serial" id="serial"></div>
+  </div>
+
+  <div>
+    <div class="card">
+      <h2>Demo Controls</h2>
+      <div class="toprow">
+        <button id="autoBtn">▶ Auto Demo Loop</button>
+        <button class="secondary" id="muteBtn">🔊 Sound On</button>
+      </div>
+      <div class="scenario-grid">
+        <button class="scenario-btn active" data-s="normal">😌 Normal Sitting</button>
+        <button class="scenario-btn" data-s="stress">😰 Stress Spike</button>
+        <button class="scenario-btn" data-s="dvt">🦵 DVT Risk</button>
+        <button class="scenario-btn" data-s="turb">🌪 Turbulence Adapt</button>
+      </div>
+      <div class="note">Each button simulates exactly what the physical ESP32 rig would report from its sensors in that situation — same thresholds as the real Arduino sketch (<code>CabinMind_ESP32_SensorRig.ino</code>), running entirely in software.</div>
+    </div>
+
+    <div class="card">
+      <h2>Live Readout</h2>
+      <div class="readout-row"><span>Heart Rate</span><b id="r-hr">72 bpm</b></div>
+      <div class="readout-row"><span>GSR</span><b id="r-gsr">2.1 µS</b></div>
+      <div class="readout-row"><span>Movement Index</span><b id="r-mv">0.62</b></div>
+      <div class="readout-row"><span>Seat Pressure</span><b id="r-fsr">Occupied</b></div>
+      <div class="readout-row"><span>Risk Score</span><b id="r-risk">14 / 100</b></div>
+      <div class="readout-row" style="border-bottom:none"><span>Classification</span><b id="r-state">Normal</b></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const nodes = {
+  mx: {sel:'.mx', out:'ESP'}, mpu:{sel:'.mpu'}, gsr:{sel:'.gsr'}, fsr:{sel:'.fsr'},
+  esp:{sel:'.esp'}, led:{sel:'.led'}, buz:{sel:'.buz'}
+};
+
+let audioCtx = null, soundOn = true;
+function beep(freq, dur){
+  if(!soundOn) return;
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.frequency.value = freq;
+    osc.type = 'sine';
+    gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(); osc.stop(audioCtx.currentTime + dur/1000);
+  }catch(e){}
+}
+
+function serialLog(text, cls){
+  const s = document.getElementById('serial');
+  const div = document.createElement('div');
+  if(cls) div.className = cls;
+  div.textContent = text;
+  s.appendChild(div);
+  s.scrollTop = s.scrollHeight;
+  while(s.children.length > 60) s.removeChild(s.firstChild);
+}
+
+function jitter(base, amt){ return +(base + (Math.random()-0.5)*amt).toFixed(1); }
+
+const scenarios = {
+  normal: { hr:[68,76], gsr:[1.8,2.3], mv:[0.4,0.9], fsr:'Occupied', state:'normal' },
+  stress: { hr:[98,112], gsr:[3.0,3.6], mv:[0.5,0.9], fsr:'Occupied', state:'critical' },
+  dvt:    { hr:[70,78], gsr:[1.9,2.2], mv:[0.0,0.03], fsr:'Occupied', state:'warning' },
+  turb:   { hr:[80,90], gsr:[2.3,2.7], mv:[0.6,1.0], fsr:'Occupied', state:'warning' }
+};
+
+let current = 'normal';
+let tickCount = 0;
+
+function classify(hr, gsr, mv){
+  if(hr > 100 || gsr > 3.2) return 'critical';
+  if(gsr > 2.6 || hr > 90) return 'warning';
+  if(mv < 0.05) return 'warning';
+  return 'normal';
+}
+
+function riskScore(hr, gsr, mv){
+  return Math.max(0, Math.min(100, Math.round((hr-60)*1.5 + gsr*10 + (1-mv)*10)));
+}
+
+function applyLED(state){
+  const dot = document.getElementById('ledDot');
+  dot.className = 'led-dot ' + (state==='normal' ? '' : state);
+}
+function applyBuzzer(state){
+  const spk = document.getElementById('spkIcon');
+  if(state === 'critical'){ spk.textContent='🔊'; spk.className='spk-icon beep'; }
+  else if(state === 'warning'){ spk.textContent='🔉'; spk.className='spk-icon'; }
+  else { spk.textContent='🔈'; spk.className='spk-icon'; }
+}
+
+function setBadge(state){
+  const b = document.getElementById('badge');
+  b.className = 'badge ' + state;
+  b.textContent = state==='critical' ? 'CREW ACTION NOW' : (state==='warning' ? 'MONITORING' : 'NORMAL');
+}
+
+function tick(){
+  tickCount++;
+  const sc = scenarios[current];
+  const hr = jitter((sc.hr[0]+sc.hr[1])/2, sc.hr[1]-sc.hr[0]);
+  const gsr = +jitter((sc.gsr[0]+sc.gsr[1])/2, sc.gsr[1]-sc.gsr[0]).toFixed(2);
+  const mv = Math.max(0, +jitter((sc.mv[0]+sc.mv[1])/2, sc.mv[1]-sc.mv[0]).toFixed(2));
+  const state = classify(hr, gsr, mv);
+  const risk = riskScore(hr, gsr, mv);
+
+  document.getElementById('v-hr').textContent = hr + ' bpm';
+  document.getElementById('v-mv').textContent = mv;
+  document.getElementById('v-gsr').textContent = gsr + ' µS';
+  document.getElementById('v-fsr').textContent = sc.fsr;
+  document.getElementById('v-risk').textContent = 'RISK: ' + risk;
+  document.getElementById('r-hr').textContent = hr + ' bpm';
+  document.getElementById('r-gsr').textContent = gsr + ' µS';
+  document.getElementById('r-mv').textContent = mv;
+  document.getElementById('r-fsr').textContent = sc.fsr;
+  document.getElementById('r-risk').textContent = risk + ' / 100';
+  document.getElementById('r-state').textContent = state[0].toUpperCase()+state.slice(1);
+
+  applyLED(state);
+  applyBuzzer(state);
+  setBadge(state);
+
+  const cls = state==='critical' ? 'crit' : (state==='warning' ? 'warn' : '');
+  serialLog(`[${String(tickCount).padStart(4,'0')}] HR=${hr} GSR=${gsr} MV=${mv} -> risk=${risk} state=${state.toUpperCase()}`, cls);
+
+  if(state === 'critical' && tickCount % 3 === 0) beep(880, 180);
+  else if(state === 'warning' && tickCount % 4 === 0) beep(440, 120);
+}
+
+document.querySelectorAll('.scenario-btn').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.scenario-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    current = btn.dataset.s;
+    serialLog(`--- Scenario switched: ${btn.textContent} ---`);
+  };
+});
+
+document.getElementById('muteBtn').onclick = (e) => {
+  soundOn = !soundOn;
+  e.target.textContent = soundOn ? '🔊 Sound On' : '🔇 Sound Off';
+};
+
+let autoTimer = null, autoRunning = false;
+const autoSeq = ['normal','stress','normal','dvt','normal','turb'];
+let autoIdx = 0;
+document.getElementById('autoBtn').onclick = (e) => {
+  autoRunning = !autoRunning;
+  e.target.textContent = autoRunning ? '⏹ Stop Auto Demo' : '▶ Auto Demo Loop';
+  if(autoRunning){
+    autoTimer = setInterval(() => {
+      autoIdx = (autoIdx+1) % autoSeq.length;
+      const s = autoSeq[autoIdx];
+      document.querySelectorAll('.scenario-btn').forEach(b => b.classList.toggle('active', b.dataset.s===s));
+      current = s;
+      serialLog(`--- Auto demo advanced to: ${s.toUpperCase()} ---`);
+    }, 6000);
+  } else {
+    clearInterval(autoTimer);
+  }
+};
+
+serialLog('CabinMind AI Virtual Hardware Simulator booted.');
+serialLog('ESP32 sensor fusion loop started (simulated).');
+setInterval(tick, 700);
+tick();
+</script>
+</body>
+</html>

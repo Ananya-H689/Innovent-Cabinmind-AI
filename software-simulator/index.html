@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CabinMind AI</title>
+<style>
+:root{--navy-deep:#070A20;--navy:#141A45;--teal:#1FB6C9;--amber:#E8A33D;--ice:#CADCFC;--muted:#8A93C7;--ok:#2ED9A3;--crit:#FF5470;--border:rgba(255,255,255,.08)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#05071B;color:var(--ice);height:100vh;overflow:hidden}
+
+/* ---------- Splash screen ---------- */
+#splash{position:fixed;inset:0;background:radial-gradient(circle at 30% 20%,#151c58 0%,#05071B 65%);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:20;transition:opacity .5s ease}
+#splash.hide{opacity:0;pointer-events:none}
+#splash h1{font-size:26px;letter-spacing:.5px}
+#splash .tag{color:var(--teal);font-size:11px;letter-spacing:2px;font-weight:700;text-transform:uppercase;margin-top:6px}
+#splash .card{background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:16px;padding:26px 30px;margin-top:30px;min-width:300px;text-align:center}
+#splash input{width:100%;background:var(--navy-deep);border:1px solid var(--border);border-radius:8px;color:var(--ice);padding:10px 12px;font-size:13px;margin:14px 0}
+#splash button{width:100%;background:var(--teal);border:none;color:#04222A;font-weight:800;padding:11px;border-radius:8px;cursor:pointer;font-size:13.5px;letter-spacing:.3px}
+#splash .foot{margin-top:16px;font-size:10px;color:var(--muted)}
+#splash .dot{width:70px;height:70px;border-radius:50%;border:3px solid var(--teal);display:flex;align-items:center;justify-content:center;margin-bottom:4px}
+#splash .dot i{width:30px;height:30px;border-radius:50%;background:var(--teal)}
+
+/* ---------- App shell ---------- */
+#app{display:none;height:100vh;flex-direction:column}
+#app.show{display:flex}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:10px 20px;background:linear-gradient(90deg,#0B0F2E,#141A45);border-bottom:1px solid var(--border);flex-shrink:0;flex-wrap:wrap;gap:8px}
+.topbar .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{padding:8px 14px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;color:var(--muted);border:1px solid transparent}
+.tab.active{background:var(--teal);color:#04222A}
+.tab:not(.active):hover{border-color:var(--muted)}
+.crewinfo{font-size:11px;color:var(--muted)}
+.crewinfo b{color:var(--ice)}
+
+/* ---------- Flow banner ---------- */
+.flowbar{display:flex;align-items:center;justify-content:center;gap:10px;padding:8px 12px;background:#0B0F2E;border-bottom:1px solid var(--border);font-size:10.5px;color:var(--muted);flex-shrink:0;flex-wrap:wrap}
+.flow-step{padding:4px 10px;border-radius:12px;background:rgba(255,255,255,.05);transition:all .3s}
+.flow-step.active{background:var(--teal);color:#04222A;font-weight:700;box-shadow:0 0 10px rgba(31,182,201,.6)}
+.flow-arrow{color:var(--muted)}
+.flow-live-tag{display:none;padding:3px 10px;border-radius:10px;background:rgba(255,84,112,.18);color:var(--crit);font-weight:700;font-size:9.5px;animation:pulse 1s infinite}
+.flow-live-tag.show{display:inline-block}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+.view{flex:1;position:relative}
+.view iframe{width:100%;height:100%;border:none;position:absolute;inset:0;display:none}
+.view iframe.active{display:block}
+</style>
+</head>
+<body>
+
+<div id="splash">
+  <div class="dot"><i></i></div>
+  <h1>CabinMind AI</h1>
+  <div class="tag">Crew Access Portal</div>
+  <div class="card">
+    <div style="font-size:12px;color:var(--muted)">Enter any name to enter the cockpit view — this is a demo login, no real authentication required for the PoC.</div>
+    <input type="text" id="crewName" placeholder="Crew member name" value="Demo Crew">
+    <button id="enterBtn">🔓 Enter Cockpit</button>
+    <div class="foot">CabinMind AI · InnoVent-27 · Hardware + Software Integrated Build</div>
+  </div>
+</div>
+
+<div id="app">
+  <div class="topbar">
+    <div class="brand">🛬 CabinMind AI</div>
+    <div class="tabs">
+      <div class="tab active" data-view="hardware">🔧 Hardware Simulator</div>
+      <div class="tab" data-view="dashboard">🪑 Ops Dashboard</div>
+      <div class="tab" data-view="cabin3d">🧊 3D Digital Twin</div>
+    </div>
+    <div class="crewinfo">Signed in as <b id="crewLabel">Crew</b></div>
+  </div>
+
+  <div class="flowbar">
+    <span class="flow-step" id="fs-sensor">📡 Sensors</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-step" id="fs-edge">🔧 Edge AI (Hardware Sim)</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-step" id="fs-cloud">☁️ AWS Pipeline</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-step" id="fs-dash">🪑 Ops Dashboard</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-step" id="fs-3d">🧊 3D Twin</span>
+    <span class="flow-live-tag" id="liveTag">● LIVE DATA FLOWING</span>
+  </div>
+
+  <div class="view">
+    <iframe id="frame-hardware" class="active" src="hardware.html"></iframe>
+    <iframe id="frame-dashboard" src="dashboard.html"></iframe>
+    <iframe id="frame-cabin3d" src="cabin3d.html"></iframe>
+  </div>
+</div>
+
+<script>
+document.getElementById('enterBtn').onclick = () => {
+  const name = document.getElementById('crewName').value.trim() || 'Crew';
+  document.getElementById('crewLabel').textContent = name;
+  document.getElementById('splash').classList.add('hide');
+  setTimeout(() => {
+    document.getElementById('splash').style.display = 'none';
+    document.getElementById('app').classList.add('show');
+  }, 500);
+};
+
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.onclick = () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.view iframe').forEach(f => f.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('frame-' + tab.dataset.view).classList.add('active');
+  };
+});
+
+// ---------------- THE INTEGRATION ----------------
+// The Hardware Simulator tab continuously broadcasts its live sensor
+// reading via postMessage. This shell is the hub: it relays that same
+// message into BOTH the Ops Dashboard and the 3D Twin iframes, so one
+// scenario click on the hardware tab instantly shows up everywhere —
+// this is the actual "hardware → software" integration, running live,
+// entirely in the browser, no server required.
+
+const flowSteps = ['fs-sensor','fs-edge','fs-cloud','fs-dash','fs-3d'];
+let flowTimer = null;
+
+function pulseFlow(){
+  document.getElementById('liveTag').classList.add('show');
+  let i = 0;
+  clearInterval(flowTimer);
+  flowSteps.forEach(id => document.getElementById(id).classList.remove('active'));
+  flowTimer = setInterval(() => {
+    flowSteps.forEach(id => document.getElementById(id).classList.remove('active'));
+    document.getElementById(flowSteps[i]).classList.add('active');
+    i = (i+1) % flowSteps.length;
+  }, 260);
+}
+
+window.addEventListener('message', (event) => {
+  const msg = event.data;
+  if(!msg || msg.type !== 'cabinmind-live-seat') return;
+
+  pulseFlow();
+
+  const dashFrame = document.getElementById('frame-dashboard');
+  const cabinFrame = document.getElementById('frame-cabin3d');
+  if(dashFrame.contentWindow) dashFrame.contentWindow.postMessage(msg, '*');
+  if(cabinFrame.contentWindow) cabinFrame.contentWindow.postMessage(msg, '*');
+});
+</script>
+</body>
+</html>

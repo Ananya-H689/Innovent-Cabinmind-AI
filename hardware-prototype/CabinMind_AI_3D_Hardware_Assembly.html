@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CabinMind AI — 3D Hardware Assembly Simulation</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+:root{--navy-deep:#0B0F2E;--navy:#141A45;--teal:#1FB6C9;--amber:#E8A33D;--ice:#CADCFC;--muted:#8A93C7;--crit:#FF5470;--ok:#2ED9A3;--border:rgba(255,255,255,.08)}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Segoe UI',Arial,sans-serif;background:#05071B;color:var(--ice);overflow:hidden}
+header{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:14px 22px;background:linear-gradient(180deg,rgba(8,10,34,.92),rgba(8,10,34,0));pointer-events:none}
+header h1{margin:0;font-size:17px}
+header .sub{font-size:10.5px;color:var(--teal);letter-spacing:1.5px;font-weight:700;text-transform:uppercase}
+#canvas-wrap{position:fixed;inset:0}
+.hud{position:fixed;z-index:5;background:rgba(15,18,55,.85);border:1px solid var(--border);border-radius:12px;backdrop-filter:blur(6px)}
+.controls{left:22px;bottom:22px;padding:12px 16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;max-width:calc(100% - 44px)}
+.controls button{background:rgba(255,255,255,.06);border:1px solid var(--border);color:var(--ice);font-weight:700;padding:8px 12px;border-radius:7px;cursor:pointer;font-size:11.5px}
+.controls button.active{background:var(--teal);color:#04222A;border-color:var(--teal)}
+.controls button.wide{background:var(--teal);color:#04222A}
+.legend{right:22px;top:70px;padding:12px 14px;font-size:10px;color:var(--muted);max-width:190px;line-height:1.5}
+.legend .row{display:flex;align-items:center;gap:6px;margin:3px 0}
+.legend .dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.hint{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:5;background:rgba(15,18,55,.7);padding:6px 14px;border-radius:20px;font-size:10.5px;color:var(--muted);border:1px solid var(--border)}
+.label3d{position:absolute;background:rgba(10,13,45,.9);border:1px solid var(--border);border-radius:8px;padding:5px 9px;font-size:10.5px;pointer-events:none;transform:translate(-50%,-130%);white-space:nowrap}
+.label3d .t{font-weight:800;color:var(--ice)}
+.label3d .v{color:var(--teal);font-family:monospace}
+.badge{position:fixed;right:22px;top:16px;z-index:5;padding:5px 13px;border-radius:20px;font-weight:700;font-size:11px}
+.badge.normal{background:rgba(46,217,163,.18);color:var(--ok)}
+.badge.warning{background:rgba(232,163,61,.2);color:var(--amber)}
+.badge.critical{background:rgba(255,84,112,.2);color:var(--crit)}
+</style>
+</head>
+<body>
+<header><div><h1>🔧 CabinMind AI</h1><div class="sub">3D Hardware Assembly — Sensor Rig → Edge AI → Cabin Adaptation</div></div></header>
+<div class="badge normal" id="badge">NORMAL</div>
+<div class="hint">Drag to rotate · Scroll to zoom · Watch data flow from sensors to the cabin</div>
+<div id="canvas-wrap"></div>
+<div id="labels"></div>
+
+<div class="hud legend">
+  <div style="font-weight:700;color:var(--ice);margin-bottom:6px;font-size:10.5px">WHAT YOU'RE SEEING</div>
+  <div class="row"><span class="dot" style="background:#2ED9A3"></span>Sensor modules</div>
+  <div class="row"><span class="dot" style="background:#1FB6C9"></span>ESP32 Edge AI board</div>
+  <div class="row"><span class="dot" style="background:#E8A33D"></span>Data pulse (sensor→ESP32)</div>
+  <div class="row"><span class="dot" style="background:#FF5470"></span>Adapt pulse (ESP32→cabin)</div>
+  <div style="margin-top:8px;color:var(--muted)">Right block = cabin light strip. Left screen = crew tablet alert. Both react live to the same risk score the physical rig would compute.</div>
+</div>
+
+<div class="hud controls">
+  <button class="wide" id="autoBtn">▶ Auto Demo Loop</button>
+  <button class="scenario active" data-s="normal">😌 Normal</button>
+  <button class="scenario" data-s="stress">😰 Stress Spike</button>
+  <button class="scenario" data-s="dvt">🦵 DVT Risk</button>
+  <button class="scenario" data-s="turb">🌪 Turbulence</button>
+</div>
+
+<script>
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x05071B, 0.02);
+const camera = new THREE.PerspectiveCamera(48, window.innerWidth/window.innerHeight, 0.1, 1000);
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+document.getElementById('canvas-wrap').appendChild(renderer.domElement);
+
+scene.add(new THREE.AmbientLight(0x8892c0, 0.85));
+const dir = new THREE.DirectionalLight(0xffffff, 0.8); dir.position.set(8,15,10); scene.add(dir);
+const rim = new THREE.PointLight(0x1FB6C9, 1.3, 50); rim.position.set(-10,5,-8); scene.add(rim);
+
+// base platform
+const platform = new THREE.Mesh(new THREE.BoxGeometry(22,0.4,12), new THREE.MeshPhongMaterial({color:0x10143a}));
+platform.position.y = -2.2;
+scene.add(platform);
+
+function makeBoard(w,h,d,color){
+  const mat = new THREE.MeshPhongMaterial({color, shininess:50});
+  return new THREE.Mesh(new THREE.BoxGeometry(w,h,d), mat);
+}
+function makeLabel(text, obj3d, sub){
+  const div = document.createElement('div');
+  div.className = 'label3d';
+  div.innerHTML = `<div class="t">${text}</div>${sub?`<div class="v" id="lbl-${text.split(' ').join('')}">${sub}</div>`:''}`;
+  document.getElementById('labels').appendChild(div);
+  return {div, obj3d};
+}
+
+const labels = [];
+
+// --- ESP32 (center) ---
+const esp = makeBoard(3.4, 0.3, 2.2, 0x0e1338);
+esp.position.set(0,-1.9,0);
+scene.add(esp);
+const chip = makeBoard(1.0,0.25,1.0,0x1FB6C9);
+chip.position.set(0,-1.6,0);
+scene.add(chip);
+labels.push(makeLabel('ESP32', esp, 'Edge AI fusion'));
+
+// --- sensor modules ---
+const sensorDefs = [
+  {name:'MAX30102', x:-7, z:-3.5, color:0x2ED9A3, sub:'HR: 72 bpm'},
+  {name:'MPU-6050', x:7, z:-3.5, color:0x2ED9A3, sub:'Move: 0.6'},
+  {name:'GSR', x:-7, z:3.5, color:0xE8A33D, sub:'GSR: 2.1µS'},
+  {name:'FSR-402', x:7, z:3.5, color:0xE8A33D, sub:'Pressure: OK'}
+];
+const sensorMeshes = {};
+sensorDefs.forEach(s => {
+  const board = makeBoard(1.8,0.3,1.4,s.color);
+  board.position.set(s.x,-1.9,s.z);
+  scene.add(board);
+  sensorMeshes[s.name] = board;
+  labels.push(makeLabel(s.name, board, s.sub));
+});
+
+// --- cabin light strip (right) ---
+const lightStrip = makeBoard(0.6, 2.4, 0.6, 0x2ED9A3);
+lightStrip.position.set(11.5,-1,0);
+scene.add(lightStrip);
+const lightGlow = new THREE.PointLight(0x2ED9A3, 1.2, 8);
+lightGlow.position.copy(lightStrip.position);
+scene.add(lightGlow);
+labels.push(makeLabel('Cabin Light', lightStrip, 'Adapting'));
+
+// --- crew tablet (left) ---
+const tablet = makeBoard(2.4, 3.2, 0.15, 0x0e1338);
+tablet.position.set(-11.5,-0.5,0);
+scene.add(tablet);
+const tabletScreen = makeBoard(2.0, 2.6, 0.05, 0x2ED9A3);
+tabletScreen.position.set(-11.5,-0.5,0.12);
+scene.add(tabletScreen);
+labels.push(makeLabel('Crew Tablet', tablet, 'All Clear'));
+
+// --- wires (curved tubes) from sensors to ESP32 ---
+function wireTube(fromVec, toVec, color){
+  const mid = new THREE.Vector3((fromVec.x+toVec.x)/2, Math.max(fromVec.y,toVec.y)+1.2, (fromVec.z+toVec.z)/2);
+  const curve = new THREE.QuadraticBezierCurve3(fromVec, mid, toVec);
+  const geo = new THREE.TubeGeometry(curve, 20, 0.05, 8, false);
+  const mat = new THREE.MeshBasicMaterial({color, transparent:true, opacity:0.35});
+  return {mesh: new THREE.Mesh(geo, mat), curve};
+}
+
+const sensorWires = [];
+sensorDefs.forEach(s => {
+  const from = new THREE.Vector3(s.x, -1.9, s.z);
+  const to = new THREE.Vector3(0, -1.9, 0);
+  const {mesh, curve} = wireTube(from, to, 0x8A93C7);
+  scene.add(mesh);
+  sensorWires.push({curve, color: s.color});
+});
+
+const adaptWireLight = wireTube(new THREE.Vector3(0,-1.9,0), lightStrip.position.clone(), 0xFF5470);
+scene.add(adaptWireLight.mesh);
+const adaptWireTablet = wireTube(new THREE.Vector3(0,-1.9,0), tablet.position.clone(), 0xFF5470);
+scene.add(adaptWireTablet.mesh);
+
+// --- animated data pulses ---
+function makePulse(color){
+  const geo = new THREE.SphereGeometry(0.14, 12, 12);
+  const mat = new THREE.MeshBasicMaterial({color});
+  const m = new THREE.Mesh(geo, mat);
+  scene.add(m);
+  return m;
+}
+const sensorPulses = sensorWires.map(w => ({mesh: makePulse(w.color), curve: w.curve, t: Math.random()}));
+const adaptPulses = [
+  {mesh: makePulse(0xFF5470), curve: adaptWireLight.curve, t: Math.random(), active:false},
+  {mesh: makePulse(0xFF5470), curve: adaptWireTablet.curve, t: Math.random(), active:false}
+];
+adaptPulses.forEach(p => p.mesh.visible = false);
+
+// --- camera orbit ---
+camera.position.set(2, 7, 20);
+let isDragging=false, prevX=0, prevY=0, camAngleY=0.15, camAngleX=0.12, camDist=23, autoRotate=true;
+renderer.domElement.addEventListener('mousedown', e=>{isDragging=true; autoRotate=false; prevX=e.clientX; prevY=e.clientY;});
+window.addEventListener('mouseup', ()=>isDragging=false);
+window.addEventListener('mousemove', e=>{
+  if(!isDragging) return;
+  camAngleY += (e.clientX-prevX)*0.005;
+  camAngleX = Math.max(-0.5, Math.min(0.7, camAngleX + (e.clientY-prevY)*0.004));
+  prevX=e.clientX; prevY=e.clientY;
+});
+renderer.domElement.addEventListener('wheel', e=>{ camDist = Math.max(10, Math.min(40, camDist + e.deltaY*0.015)); e.preventDefault(); }, {passive:false});
+function updateCamera(){
+  if(autoRotate) camAngleY += 0.0012;
+  camera.position.set(Math.sin(camAngleY)*camDist, 4+camAngleX*14, Math.cos(camAngleY)*camDist);
+  camera.lookAt(0,-1.4,0);
+}
+
+function projectLabel(l){
+  const v = l.obj3d.position.clone().project(camera);
+  const x = (v.x*0.5+0.5)*window.innerWidth;
+  const y = (-(v.y*0.5)+0.5)*window.innerHeight;
+  l.div.style.left = x+'px';
+  l.div.style.top = y+'px';
+}
+
+// --- scenario logic (mirrors ESP32 sketch thresholds) ---
+const scenarios = {
+  normal:{hr:72,gsr:2.1,mv:0.62,state:'normal'},
+  stress:{hr:105,gsr:3.3,mv:0.7,state:'critical'},
+  dvt:{hr:73,gsr:2.0,mv:0.02,state:'warning'},
+  turb:{hr:85,gsr:2.5,mv:0.8,state:'warning'}
+};
+let current = 'normal';
+
+function applyState(state){
+  const badge = document.getElementById('badge');
+  badge.className = 'badge ' + state;
+  badge.textContent = state==='critical' ? 'CREW ACTION NOW' : (state==='warning' ? 'MONITORING' : 'NORMAL');
+
+  const stateColor = state==='critical' ? 0xFF5470 : (state==='warning' ? 0xE8A33D : 0x2ED9A3);
+  lightStrip.material.color.setHex(stateColor);
+  lightGlow.color.setHex(stateColor);
+  tabletScreen.material.color.setHex(stateColor);
+
+  document.getElementById('lbl-CabinLight').textContent = state==='critical' ? 'RED — Alert' : (state==='warning' ? 'Amber — Monitor' : 'Calm Teal');
+  document.getElementById('lbl-CabinLight').style.color = state==='critical' ? '#FF5470' : (state==='warning' ? '#E8A33D' : '#2ED9A3');
+  document.getElementById('lbl-CrewTablet').textContent = state==='critical' ? 'ACTION NOW — Seat 1A' : (state==='warning' ? 'Monitor Seat 1A' : 'All Clear');
+  document.getElementById('lbl-CrewTablet').style.color = state==='critical' ? '#FF5470' : (state==='warning' ? '#E8A33D' : '#2ED9A3');
+
+  adaptPulses.forEach(p => p.active = state !== 'normal');
+}
+
+function tickScenario(){
+  const sc = scenarios[current];
+  document.getElementById('lbl-MAX30102').textContent = 'HR: ' + Math.round(sc.hr + (Math.random()-0.5)*4) + ' bpm';
+  document.getElementById('lbl-MPU-6050').textContent = 'Move: ' + (sc.mv + (Math.random()-0.5)*0.05).toFixed(2);
+  document.getElementById('lbl-GSR').textContent = 'GSR: ' + (sc.gsr + (Math.random()-0.5)*0.2).toFixed(1) + 'µS';
+  document.getElementById('lbl-FSR-402').textContent = 'Pressure: OK';
+  applyState(sc.state);
+}
+
+document.querySelectorAll('.scenario').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.scenario').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    current = btn.dataset.s;
+    tickScenario();
+  };
+});
+
+let autoRunning=false, autoTimer=null;
+const autoSeq = ['normal','stress','normal','dvt','normal','turb'];
+let autoIdx = 0;
+document.getElementById('autoBtn').onclick = (e) => {
+  autoRunning = !autoRunning;
+  e.target.textContent = autoRunning ? '⏹ Stop Auto Demo' : '▶ Auto Demo Loop';
+  if(autoRunning){
+    autoTimer = setInterval(() => {
+      autoIdx = (autoIdx+1)%autoSeq.length;
+      current = autoSeq[autoIdx];
+      document.querySelectorAll('.scenario').forEach(b => b.classList.toggle('active', b.dataset.s===current));
+      tickScenario();
+    }, 5000);
+  } else clearInterval(autoTimer);
+};
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth/window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+function animate(){
+  requestAnimationFrame(animate);
+  updateCamera();
+
+  sensorPulses.forEach(p => {
+    p.t += 0.012;
+    if(p.t > 1) p.t = 0;
+    p.mesh.position.copy(p.curve.getPoint(p.t));
+  });
+  adaptPulses.forEach(p => {
+    if(p.active){
+      p.mesh.visible = true;
+      p.t += 0.02;
+      if(p.t > 1) p.t = 0;
+      p.mesh.position.copy(p.curve.getPoint(p.t));
+    } else {
+      p.mesh.visible = false;
+    }
+  });
+
+  labels.forEach(projectLabel);
+  renderer.render(scene, camera);
+}
+
+tickScenario();
+setInterval(tickScenario, 1400);
+animate();
+</script>
+</body>
+</html>

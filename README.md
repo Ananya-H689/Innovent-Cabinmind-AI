@@ -97,30 +97,20 @@ Brain: **ESP32** running sensor fusion and risk scoring **on the seat itself**.
 
 ## 📦 What's in this repository
 
-This repo contains our two round submissions as zip files.
-
-| File | What's inside |
+| Folder | Contents |
 |---|---|
-| 📁 **`Stage1.zip`** | Stage 1 submission: our concept and proposal for CabinMind AI |
-| 📁 **`Stage2.zip`** | Stage 2 submission: the full working prototype *(details below)* |
+| [`app/`](app) | React + TypeScript + Vite source of the live app |
+| [`model-training/`](model-training) | Notebook, 6,000-row synthetic dataset, confusion matrix, feature importance, results report |
+| [`aws-and-firmware/`](aws-and-firmware) | ESP32 firmware, AWS Lambda code + tests, architecture diagram, pitch deck |
+| [`hardware-prototype/`](hardware-prototype) | 3D hardware assembly, virtual ESP32 simulator, breadboard diagram |
+| [`software-simulator/`](software-simulator) | Dashboard + 3D cabin simulations |
+| [`demo/`](demo) | Standalone crew app, passenger companion screen, 2 min 39 s demo video |
+| [`docs/`](docs) | [Stage 1 concept](docs/Stage1.md), budget and cost, InnoVent-27 fit, societal impact |
 
-### Inside `Stage2.zip`
-
-| Folder / file | Contents |
-|---|---|
-| `CabinMind_AI_Vercel_App/` | React + TypeScript + Vite app (the deployed live app) |
-| `CabinMind_AI_Premium_App.html` | Standalone crew app. **Just double-click to open** |
-| `passenger interaction.html` | Passenger companion screen |
-| `Cabinmind ai software simulator/` | Dashboard + 3D cabin simulations |
-| `Cabinmind ai Hardware prototype/` | 3D hardware assembly, virtual ESP32 simulator, wiring and breadboard diagrams |
-| `Cabinmind AI Model Training-Risk classification/` | Notebook, 6,000-row dataset, confusion matrix, feature importance, results report |
-| `Cabinmind AI AWS FULL/` | ESP32 firmware, AWS Lambda code + tests, architecture diagram, pitch deck |
-| `CabinMind_AI_Stage2_Demo_Video.mp4` | 2 min 39 s demo walkthrough |
-| `*.pdf` | Budget & Cost · InnoVent-27 Fit · Societal Impact |
-
-### ▶️ How to try it (no setup)
+### ▶️ How to try it
 1. Easiest: open the **[live app](https://cabinmindaiapp.vercel.app/#/engine)**
-2. Or download `Stage2.zip`, unzip, and double-click `CabinMind_AI_Premium_App.html`
+2. Offline: click **Code → Download ZIP**, unzip, and open `demo/CabinMind_AI_Premium_App.html`
+3. From source: `cd app && npm install && npm run dev`
 
 ---
 

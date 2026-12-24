@@ -4,7 +4,7 @@
 **Track:** AI at the Edge — Aerospace · **Subcategory:** Edge AI for Connected, Secure & Software-Defined Aerospace Systems
 
 📂 **All Stage 1 files:** https://drive.google.com/drive/folders/1UMAdadyq2bNXHj_VQwOcG5WrO6rwwWAN?usp=drive_link
-✈️ **Stage 2 (working prototype):** see the main [README](README.md) · 🔴 **Live app:** https://cabinmindaiapp.vercel.app/#/engine
+✈️ **Stage 2 (working prototype):** see the main [README](../README.md) · 🔴 **Live app:** https://cabinmindaiapp.vercel.app/#/engine
 
 ---
 
