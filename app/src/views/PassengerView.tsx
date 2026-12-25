@@ -162,7 +162,7 @@ export const PassengerView: React.FC = () => {
             <div className="glass-panel p-6 rounded-2xl border border-white/10 text-center space-y-2">
               <span className="text-xs font-mono text-slate-400 uppercase block">HYDRATION & CLIMATE</span>
               <div className="text-2xl font-bold font-mono text-blue-400 pt-1">
-                OPTIMAL (88%)
+                {seat.dehydrationScore >= 65 ? 'LOW' : seat.dehydrationScore >= 35 ? 'FAIR' : 'GOOD'}
               </div>
               <p className="text-[11px] text-slate-400">Temp {seat.telemetry.temp.toFixed(1)}°C • Cabin Alt 8,000ft</p>
             </div>
