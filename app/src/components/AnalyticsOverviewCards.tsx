@@ -74,7 +74,7 @@ export const AnalyticsOverviewCards: React.FC = () => {
       glow: '',
     },
     {
-      title: 'AI CONFIDENCE',
+      title: 'CONFIDENCE (DEMO)',
       value: `${avgConfidence}%`,
       icon: Brain,
       color: 'text-purple-400',

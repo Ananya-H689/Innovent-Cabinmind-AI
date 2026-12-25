@@ -91,7 +91,7 @@ export const PassengerDetailPanel: React.FC = () => {
             {wellbeing}
           </div>
           <div className="bg-slate-900/90 border border-slate-800 px-3 py-1.5 rounded-xl text-right font-mono text-xs">
-            <span className="text-slate-400 block text-[10px]">AI CONFIDENCE</span>
+            <span className="text-slate-400 block text-[10px]">CONFIDENCE (DEMO)</span>
             <span className="text-cyan-300 font-bold">{confidence}%</span>
           </div>
         </div>

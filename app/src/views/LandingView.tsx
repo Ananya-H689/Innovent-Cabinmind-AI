@@ -56,7 +56,7 @@ export const LandingView: React.FC = () => {
             transition={{ delay: 0.2 }}
             className="text-base sm:text-lg text-slate-300 max-w-2xl mx-auto leading-relaxed"
           >
-            An embedded Edge AI platform transforming aircraft cabins into intelligent, passenger-centric wellbeing ecosystems. Sensing physiological stress, predicting discomfort 12 minutes ahead, and adapting cabin environments autonomously.
+            A software prototype of an Edge AI cabin that watches over passenger wellbeing. It reads simulated seat-sensor data, scores stress, stillness and dehydration risk, and quietly alerts the crew.
           </motion.p>
 
           <motion.div
@@ -93,9 +93,9 @@ export const LandingView: React.FC = () => {
               <div className="flex items-center justify-between border-b border-white/10 pb-3 mb-4 text-xs font-mono text-slate-400">
                 <span className="flex items-center space-x-2">
                   <span className="w-2 h-2 rounded-full bg-cyan-400 animate-ping" />
-                  <span className="text-cyan-300 font-bold">AIRBUS A320neo LIVE CABIN NETWORK SIMULATION</span>
+                  <span className="text-cyan-300 font-bold">A320neo-STYLE CABIN SIMULATION</span>
                 </span>
-                <span>EDGE TPU • 14 TOPS INFERENCE</span>
+                <span>36 SEATS • SIMULATED DATA</span>
               </div>
 
               <div className="grid grid-cols-6 gap-3 py-6 px-4 bg-slate-900/60 rounded-2xl border border-slate-800">
@@ -138,20 +138,20 @@ export const LandingView: React.FC = () => {
             </div>
             <h3 className="text-xl font-bold text-white font-heading">SENSE</h3>
             <p className="text-xs text-slate-300 leading-relaxed">
-              Non-intrusive seat-embedded sensors continuously capture Heart Rate Variability (HRV), Galvanic Skin Response (GSR), seat pressure distribution, posture shifts, movement, and flight IMU telemetry passively without wearables.
+              Seat sensors are designed to read heart rate, skin conductance (GSR), seat pressure and movement, with no wearables. All readings in this demo are simulated.
             </p>
             <ul className="text-xs font-mono text-cyan-300 space-y-1 pt-2">
               <li className="flex items-center space-x-1.5">
                 <CheckCircle2 className="w-3.5 h-3.5 text-cyan-400" />
-                <span>Piezoelectric Pressure Array</span>
+                <span>FSR-402 Seat Pressure Pad</span>
               </li>
               <li className="flex items-center space-x-1.5">
                 <CheckCircle2 className="w-3.5 h-3.5 text-cyan-400" />
-                <span>Micro-GSR Armrest Sensors</span>
+                <span>GSR Armrest Module</span>
               </li>
               <li className="flex items-center space-x-1.5">
                 <CheckCircle2 className="w-3.5 h-3.5 text-cyan-400" />
-                <span>Non-Contact PPG Headrest</span>
+                <span>MAX30102 Heart-Rate Sensor</span>
               </li>
             </ul>
           </div>
@@ -162,16 +162,16 @@ export const LandingView: React.FC = () => {
             </div>
             <h3 className="text-xl font-bold text-white font-heading">PREDICT</h3>
             <p className="text-xs text-slate-300 leading-relaxed">
-              Local onboard Edge AI engines perform multi-modal sensor fusion to detect early physiological signs of stress, panic events, DVT risk from prolonged immobility, dermal dehydration, and predictive 12-minute turbulence response.
+              Sensor readings are combined into clear risk scores for stress, long stillness (DVT risk) and dehydration. This demo uses transparent weighted scoring. A Random Forest risk model is trained separately on synthetic data.
             </p>
             <ul className="text-xs font-mono text-purple-300 space-y-1 pt-2">
               <li className="flex items-center space-x-1.5">
                 <CheckCircle2 className="w-3.5 h-3.5 text-purple-400" />
-                <span>XGBoost & LSTM Inference</span>
+                <span>Random Forest (Synthetic Data)</span>
               </li>
               <li className="flex items-center space-x-1.5">
                 <CheckCircle2 className="w-3.5 h-3.5 text-purple-400" />
-                <span>12-Min Turbulence Window</span>
+                <span>Simulated Turbulence Response</span>
               </li>
               <li className="flex items-center space-x-1.5">
                 <CheckCircle2 className="w-3.5 h-3.5 text-purple-400" />
@@ -186,7 +186,7 @@ export const LandingView: React.FC = () => {
             </div>
             <h3 className="text-xl font-bold text-white font-heading">ADAPT</h3>
             <p className="text-xs text-slate-300 leading-relaxed">
-              Autonomous cabin environment adaptation (warm ambient lighting, +8% oxygen airflow, 432Hz calming audio) paired with discreet crew decision support alerts containing seat number, risk level, and suggested actions.
+              Cabin adaptation (warm ambient lighting, gentle airflow, calming audio) is simulated here, paired with discreet crew alerts showing seat number, risk level and suggested action.
             </p>
             <ul className="text-xs font-mono text-emerald-300 space-y-1 pt-2">
               <li className="flex items-center space-x-1.5">
@@ -220,7 +220,7 @@ export const LandingView: React.FC = () => {
             </div>
           </div>
           <p className="text-xs text-slate-300 leading-relaxed">
-            All physiological data processing, feature extraction, and ML inference are executed 100% locally on the onboard Edge AI Gateway. Raw sensor streams are wiped immediately after feature calculation, ensuring strict compliance with aviation privacy regulations and GDPR.
+            The design keeps raw heart-rate, skin and motion data at the seat. Only the risk state, score, stillness and occupancy are meant to leave it. No cameras, audio or wearables, and the passenger companion is opt-in.
           </p>
         </div>
 
@@ -231,11 +231,11 @@ export const LandingView: React.FC = () => {
             </div>
             <div>
               <h3 className="text-xl font-bold text-white font-heading">EMBEDDED ARCHITECTURE</h3>
-              <p className="text-xs text-slate-400">Low-Latency Aerospace Computing</p>
+              <p className="text-xs text-slate-400">Prototype Architecture</p>
             </div>
           </div>
           <p className="text-xs text-slate-300 leading-relaxed">
-            Built using TypeScript, Vite, React, Framer Motion, and custom browser-side Edge AI inference engine. Modular architecture allows seamless drop-in replacement with AWS IoT Core / SageMaker cloud analytics pipelines.
+            Built with TypeScript, Vite, React and Framer Motion, with a risk engine that runs in the browser. ESP32 firmware and an AWS IoT Core, Lambda and DynamoDB pipeline are written and ready for hardware testing.
           </p>
         </div>
 

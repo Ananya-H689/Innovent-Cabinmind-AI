@@ -65,6 +65,7 @@ Brain: **ESP32** running sensor fusion and risk scoring **on the seat itself**.
 - **90.3% accuracy · 86.4% macro F1** on a held-out test set of **1,200 readings** (from 6,000 synthetic)
 - Feature importance exposed, so every alert is **explainable**, not a black box
 - Extra intent model powers the crew **Copilot**
+- The live web app scores risk with a transparent weighted formula; the Random Forest is trained and tested in [`model-training`](./model-training)
 
 > ⚠️ **Honest note:** these numbers are from synthetic data. Real accuracy will differ — collecting real sensor logs is our #1 Stage 3 task.
 
@@ -84,7 +85,7 @@ Brain: **ESP32** running sensor fusion and risk scoring **on the seat itself**.
 
 | Part | Status |
 |---|---|
-| Crew dashboard (24 seats), passenger companion, Copilot, 3D cabin twin | ✅ Working software prototype *(simulated data)* |
+| Crew dashboard (36 seats in the live app, 24 in the offline demo), passenger companion, Copilot, 3D cabin twin | ✅ Working software prototype *(simulated data)* |
 | Virtual ESP32 rig + 3D hardware assembly | ✅ Working simulation |
 | Risk + intent ML models | ✅ Trained *(synthetic data)* |
 | ESP32 firmware | 📝 Written, not yet flashed |

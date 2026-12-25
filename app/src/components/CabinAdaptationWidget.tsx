@@ -23,7 +23,7 @@ export const CabinAdaptationWidget: React.FC = () => {
               STRESS-AWARE CABIN ADAPTATION ENGINE
             </h3>
             <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-cyan-500/20 text-cyan-300 border border-cyan-400/30">
-              AUTONOMOUS EDGE CONTROL
+              SIMULATED CABIN CONTROL
             </span>
           </div>
           <p className="text-xs text-slate-400">
@@ -69,7 +69,7 @@ export const CabinAdaptationWidget: React.FC = () => {
           <div className="flex items-center justify-between">
             <span className="text-xs font-mono font-bold text-slate-300 flex items-center space-x-1.5">
               <Wind className="w-4 h-4 text-cyan-400" />
-              <span>AIRFLOW & OXYGEN</span>
+              <span>AIRFLOW</span>
             </span>
             <span className="text-[10px] font-mono text-cyan-300 bg-cyan-500/10 px-2 py-0.5 rounded border border-cyan-500/30">
               OPTIMIZED
@@ -82,10 +82,10 @@ export const CabinAdaptationWidget: React.FC = () => {
 
           <div className="grid grid-cols-2 gap-1.5 text-[11px] font-mono">
             <button
-              onClick={() => updateCabinAdaptation({ airflow: '+8% Oxygen Balance' })}
-              className={`p-1.5 rounded transition-all ${cabinAdaptation.airflow.includes('+8%') ? 'bg-cyan-500/30 text-cyan-200 border border-cyan-400/50' : 'bg-slate-800 text-slate-400 hover:text-slate-200'}`}
+              onClick={() => updateCabinAdaptation({ airflow: 'Fresh Air Boost' })}
+              className={`p-1.5 rounded transition-all ${cabinAdaptation.airflow.includes('Fresh') ? 'bg-cyan-500/30 text-cyan-200 border border-cyan-400/50' : 'bg-slate-800 text-slate-400 hover:text-slate-200'}`}
             >
-              +8% Oxygen
+              Fresh Air
             </button>
             <button
               onClick={() => updateCabinAdaptation({ airflow: '+12% Cool Circulation' })}
@@ -103,7 +103,7 @@ export const CabinAdaptationWidget: React.FC = () => {
               <span>CALMING AUDIO & SAFETY</span>
             </span>
             <span className="text-[10px] font-mono text-purple-300 bg-purple-500/10 px-2 py-0.5 rounded border border-purple-500/30">
-              AUDIO 432Hz
+              CALMING AUDIO
             </span>
           </div>
 
@@ -116,10 +116,10 @@ export const CabinAdaptationWidget: React.FC = () => {
 
           <div className="grid grid-cols-2 gap-1.5 text-[11px] font-mono">
             <button
-              onClick={() => updateCabinAdaptation({ audio: 'Ambient Calming 432Hz' })}
-              className={`p-1.5 rounded transition-all ${cabinAdaptation.audio.includes('432Hz') ? 'bg-purple-500/30 text-purple-200 border border-purple-400/50' : 'bg-slate-800 text-slate-400 hover:text-slate-200'}`}
+              onClick={() => updateCabinAdaptation({ audio: 'Ambient Calming' })}
+              className={`p-1.5 rounded transition-all ${cabinAdaptation.audio.includes('Ambient Calming') ? 'bg-purple-500/30 text-purple-200 border border-purple-400/50' : 'bg-slate-800 text-slate-400 hover:text-slate-200'}`}
             >
-              432Hz Binaural
+              Ambient Calm
             </button>
             <button
               onClick={() => updateCabinAdaptation({ crewReadiness: cabinAdaptation.crewReadiness === 'ELEVATED' ? 'STANDARD' : 'ELEVATED' })}

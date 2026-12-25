@@ -45,7 +45,7 @@ export const EngineView: React.FC = () => {
                 CABINMIND EDGE AI RISK ENGINE SPECIFICATIONS & SANDBOX
               </h1>
               <span className="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-400/30">
-                MODULAR JS / ML INFERENCE
+                TRANSPARENT WEIGHTED SCORING
               </span>
             </div>
             <p className="text-xs text-slate-400 font-mono">
@@ -129,7 +129,7 @@ export const EngineView: React.FC = () => {
         <div className="lg:col-span-6 glass-panel p-6 rounded-2xl border border-cyan-500/30 space-y-6">
           <h3 className="font-heading text-lg font-bold text-white flex items-center space-x-2">
             <Zap className="w-5 h-5 text-cyan-400" />
-            <span>REAL-TIME INFERENCE OUTPUT & TRANSPARENT REASONING</span>
+            <span>LIVE RISK SCORE & TRANSPARENT REASONING</span>
           </h3>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 font-mono text-center">

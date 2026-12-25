@@ -64,9 +64,9 @@ export const CrewView: React.FC = () => {
               <span className="text-slate-400 block text-[10px]">AI ENGINE STATUS</span>
               <span className="text-emerald-400 font-bold flex items-center space-x-1">
                 <Cpu className="w-3 h-3 text-emerald-400" />
-                <span>EDGE TPU ACTIVE</span>
+                <span>RISK ENGINE ACTIVE</span>
               </span>
-              <span className="text-slate-400 text-[10px]">14 TOPS Inference</span>
+              <span className="text-slate-400 text-[10px]">Runs in your browser</span>
             </div>
 
             <div className="bg-slate-900/80 p-2.5 rounded-xl border border-slate-800">

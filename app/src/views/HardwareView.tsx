@@ -37,10 +37,10 @@ export const HardwareView: React.FC = () => {
   }, [isRunning, speed]);
 
   const pipelineSteps = [
-    { id: '1', title: 'Passenger Sensors', desc: 'Embedded Piezo Seat Grid, GSR Armrest, PPG Headrest', icon: Activity, color: 'text-cyan-400 border-cyan-500/40 bg-cyan-500/10' },
-    { id: '2', title: 'Seat Edge Device', desc: 'BLE/CAN Microcontroller & ADC Sampler (100Hz)', icon: Cpu, color: 'text-purple-400 border-purple-500/40 bg-purple-500/10' },
-    { id: '3', title: 'Cabin Gateway', desc: 'ARINC-429 & Ethernet Onboard Bus Concentrator', icon: Server, color: 'text-blue-400 border-blue-500/40 bg-blue-500/10' },
-    { id: '4', title: 'AI Risk Engine', desc: 'Edge TPU (14 TOPS) Multi-Modal Sensor Fusion Inference', icon: Zap, color: 'text-amber-400 border-amber-500/40 bg-amber-500/10' },
+    { id: '1', title: 'Passenger Sensors', desc: 'MAX30102 Heart Rate, GSR Module, FSR-402 Pressure Pad, MPU-6050', icon: Activity, color: 'text-cyan-400 border-cyan-500/40 bg-cyan-500/10' },
+    { id: '2', title: 'Seat Edge Device', desc: 'ESP32 Microcontroller Reading All Seat Sensors', icon: Cpu, color: 'text-purple-400 border-purple-500/40 bg-purple-500/10' },
+    { id: '3', title: 'Cabin Gateway', desc: 'Planned Onboard Link Between Seats and Crew Dashboard', icon: Server, color: 'text-blue-400 border-blue-500/40 bg-blue-500/10' },
+    { id: '4', title: 'AI Risk Engine', desc: 'Weighted Sensor-Fusion Risk Scoring on the Seat Node', icon: Zap, color: 'text-amber-400 border-amber-500/40 bg-amber-500/10' },
     { id: '5', title: 'Crew Intelligence', desc: 'Real-Time Operational Command Dashboard & Mobile Alerts', icon: ShieldCheck, color: 'text-rose-400 border-rose-500/40 bg-rose-500/10' },
     { id: '6', title: 'Passenger Experience', desc: 'Pre-Calming Environment Adaptation & Recovery Guide', icon: CheckCircle2, color: 'text-emerald-400 border-emerald-500/40 bg-emerald-500/10' },
   ];
@@ -116,23 +116,23 @@ export const HardwareView: React.FC = () => {
         
         <div className="lg:col-span-6 glass-panel p-6 rounded-2xl border border-white/10 space-y-4">
           <h3 className="font-heading text-lg font-bold text-white">
-            HARDWARE SENSOR SPECIFICATIONS
+            SENSOR RIG DESIGN (ONE SEAT)
           </h3>
 
           <div className="space-y-3 text-xs font-mono">
             <div className="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 space-y-1">
-              <span className="text-cyan-400 font-bold block">1. PIEZOELECTRIC SEAT PRESSURE GRID</span>
-              <p className="text-slate-300 text-[11px]">16-point resistive pressure array embedded beneath cushion foam for posture tracking & immobility duration.</p>
+              <span className="text-cyan-400 font-bold block">1. FSR-402 SEAT PRESSURE PAD</span>
+              <p className="text-slate-300 text-[11px]">Resistive pressure pad under the cushion. Detects if the seat is occupied and how long the passenger stays still.</p>
             </div>
 
             <div className="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 space-y-1">
-              <span className="text-purple-400 font-bold block">2. MICRO-GSR ARMREST ELECTRODES</span>
-              <p className="text-slate-300 text-[11px]">Textile-integrated conductive fabric capturing galvanic skin conductance (0.1 - 25.0 µS) for emotional arousal.</p>
+              <span className="text-purple-400 font-bold block">2. GSR ARMREST MODULE</span>
+              <p className="text-slate-300 text-[11px]">Measures skin conductance, an early sign of stress.</p>
             </div>
 
             <div className="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 space-y-1">
-              <span className="text-emerald-400 font-bold block">3. NON-CONTACT PPG HEADREST ARRAY</span>
-              <p className="text-slate-300 text-[11px]">Infrared reflective optical pulse sensor monitoring heart rate & beat-to-beat HRV interval without contact.</p>
+              <span className="text-emerald-400 font-bold block">3. MAX30102 HEART-RATE SENSOR</span>
+              <p className="text-slate-300 text-[11px]">Optical pulse sensor for heart rate. Works with light finger or skin contact.</p>
             </div>
           </div>
         </div>

@@ -55,7 +55,7 @@ const INITIAL_FLIGHT: FlightInfo = {
   cabinTemp: 22.4,
   cabinHumidity: 41,
   cabinPressure: 8000,
-  aiEngineStatus: 'ACTIVE — EDGE TPU 14 TOPS',
+  aiEngineStatus: 'ACTIVE — IN-BROWSER RISK ENGINE',
   connectivity: 'SATCOM L-BAND (32ms)',
 };
 
@@ -149,8 +149,8 @@ export const SimulationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
 
   const [cabinAdaptation, setCabinAdaptation] = useState<CabinAdaptationState>({
     lighting: 'Warm Comfort Mode (2700K)',
-    airflow: '+8% Oxygen Balance',
-    audio: 'Ambient Calming 432Hz',
+    airflow: 'Fresh Air Boost',
+    audio: 'Ambient Calming',
     seatbeltAlert: false,
     crewReadiness: 'STANDARD',
   });
@@ -189,8 +189,8 @@ export const SimulationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     });
     setCabinAdaptation({
       lighting: 'Warm Comfort Mode (2700K)',
-      airflow: '+8% Oxygen Balance',
-      audio: 'Ambient Calming 432Hz',
+      airflow: 'Fresh Air Boost',
+      audio: 'Ambient Calming',
       seatbeltAlert: false,
       crewReadiness: 'STANDARD',
     });
@@ -326,7 +326,7 @@ export const SimulationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         intensity: 'Severe',
         confidence: 94,
         activeStage: 'T-12',
-        stageMessage: 'T-12m: AI Doppler Radar & Telemetry predicts severe convective turbulence ahead.',
+        stageMessage: 'T-12m: Simulated warning of severe turbulence ahead.',
       });
 
       const newAlert: AlertItem = {
@@ -335,7 +335,7 @@ export const SimulationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         seatId: 'CABIN',
         passengerName: 'All Passengers',
         category: 'CRITICAL',
-        event: 'PREDICTIVE TURBULENCE ALERT (T-12 MIN)',
+        event: 'SIMULATED TURBULENCE ALERT (T-12 MIN)',
         riskScore: 94,
         confidence: 94,
         recommendedAction: 'Initiate T-12 Cabin Pre-Calming & Seatbelt Preparation protocol.',
@@ -428,11 +428,11 @@ export const SimulationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         } else if (nextMins <= 4) {
           stage = 'T-4';
           status = 'ADAPTING';
-          msg = 'T-4m: Cabin Adaptation Active — Warm soothing lighting, +8% airflow, ambient audio online.';
+          msg = 'T-4m: Cabin Adaptation Active — Warm soothing lighting, airflow boosted, ambient audio online.';
           setCabinAdaptation({
             lighting: 'Pre-Turbulence Soft Amber (2400K)',
             airflow: '+12% Cool Circulation',
-            audio: 'Ambient Calming 432Hz Binaural',
+            audio: 'Ambient Calming Binaural',
             seatbeltAlert: true,
             crewReadiness: 'IMMINENT',
           });

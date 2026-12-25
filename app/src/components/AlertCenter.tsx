@@ -145,7 +145,7 @@ export const AlertCenter: React.FC = () => {
                         </span>
                       </div>
                       <div>
-                        <span className="text-slate-500 block text-[9px]">CONFIDENCE</span>
+                        <span className="text-slate-500 block text-[9px]">CONFIDENCE (DEMO)</span>
                         <span className="text-cyan-300 font-bold">{alert.confidence}%</span>
                       </div>
                     </div>

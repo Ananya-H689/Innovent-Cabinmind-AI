@@ -93,7 +93,7 @@ export const PassengerView: React.FC = () => {
                     TURBULENCE AHEAD — PRE-CALMING IN PROGRESS
                   </h3>
                   <p className="text-xs text-slate-300">
-                    CabinMind has predicted moderate air turbulence. Your cabin climate is automatically adapting for maximum comfort.
+                    CabinMind is simulating moderate air turbulence. Your cabin climate is automatically adapting for maximum comfort.
                   </p>
                 </div>
               </div>
@@ -128,11 +128,11 @@ export const PassengerView: React.FC = () => {
                   </div>
                   <div className="flex items-center space-x-2">
                     <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                    <span>Airflow Boosted +8% Oxygen</span>
+                    <span>Fresh Airflow Boosted</span>
                   </div>
                   <div className="flex items-center space-x-2">
                     <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                    <span>432Hz Ambient Acoustic Wave Active</span>
+                    <span>Calming Ambient Audio Active</span>
                   </div>
                 </div>
               </div>
@@ -147,7 +147,7 @@ export const PassengerView: React.FC = () => {
                 {seat.comfortScore} / 100
               </div>
               <span className="text-xs px-2.5 py-0.5 rounded-full bg-cyan-500/10 text-cyan-300 border border-cyan-400/30 font-mono inline-block">
-                PEAK OPTIMAL
+                {seat.comfortScore >= 70 ? 'COMFORTABLE' : seat.comfortScore >= 50 ? 'MILD DISCOMFORT' : 'NEEDS ATTENTION'}
               </span>
             </div>
 
@@ -179,19 +179,19 @@ export const PassengerView: React.FC = () => {
               <div className="bg-slate-900/80 p-4 rounded-xl border border-slate-800 space-y-1">
                 <span className="text-slate-400 block text-[10px]">LIGHTING ATMOSPHERE</span>
                 <span className="text-amber-300 font-bold block">{cabinAdaptation.lighting}</span>
-                <p className="text-slate-500 text-[10px]">Autonomously synced to circadian rhythm</p>
+                <p className="text-slate-500 text-[10px]">Warm preset for rest</p>
               </div>
 
               <div className="bg-slate-900/80 p-4 rounded-xl border border-slate-800 space-y-1">
-                <span className="text-slate-400 block text-[10px]">OXYGEN INFUSED AIRFLOW</span>
+                <span className="text-slate-400 block text-[10px]">FRESH AIRFLOW</span>
                 <span className="text-cyan-300 font-bold block">{cabinAdaptation.airflow}</span>
-                <p className="text-slate-500 text-[10px]">Maintains neural alertness & comfort</p>
+                <p className="text-slate-500 text-[10px]">Gentle circulation for comfort</p>
               </div>
 
               <div className="bg-slate-900/80 p-4 rounded-xl border border-slate-800 space-y-1">
                 <span className="text-slate-400 block text-[10px]">ACOUSTIC THERAPY</span>
                 <span className="text-purple-300 font-bold block">{cabinAdaptation.audio}</span>
-                <p className="text-slate-500 text-[10px]">Suppresses 400Hz jet engine rumble</p>
+                <p className="text-slate-500 text-[10px]">Soft sound to help relaxation</p>
               </div>
             </div>
           </div>

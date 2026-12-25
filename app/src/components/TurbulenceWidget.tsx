@@ -15,8 +15,8 @@ export const TurbulenceWidget: React.FC = () => {
   const stages = [
     {
       id: 'T-12',
-      title: 'T-12m: AI Radar Prediction',
-      desc: 'Doppler satellite & IMU fusion predicts convective turbulence. Crew dispatched.',
+      title: 'T-12m: Simulated Forecast',
+      desc: 'Demo event: a turbulence warning arrives 12 minutes ahead. Crew notified.',
       active: turbulence.minutesRemaining <= 12 && turbulence.minutesRemaining > 8,
       passed: turbulence.minutesRemaining <= 8,
     },
@@ -30,7 +30,7 @@ export const TurbulenceWidget: React.FC = () => {
     {
       id: 'T-4',
       title: 'T-4m: Cabin Environment Adaptation',
-      desc: 'Warm soothing lighting engaged. Airflow +8% oxygen. 432Hz audio active.',
+      desc: 'Warm soothing lighting engaged. Airflow boosted. Calming audio active.',
       active: turbulence.minutesRemaining <= 4 && turbulence.minutesRemaining > 0,
       passed: turbulence.minutesRemaining <= 0,
     },
@@ -58,14 +58,14 @@ export const TurbulenceWidget: React.FC = () => {
           <div>
             <div className="flex items-center space-x-2">
               <h3 className="font-heading text-lg font-bold text-white tracking-wide">
-                PREDICTIVE TURBULENCE INTELLIGENCE
+                TURBULENCE RESPONSE SIMULATION
               </h3>
               <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-purple-500/20 text-purple-300 border border-purple-400/30">
-                12-MIN ADVANCE WINDOW
+                SIMULATED EVENT
               </span>
             </div>
             <p className="text-xs text-slate-400">
-              Micro-meteorological radar fusion vs. conventional 30-second warning
+              Shows how the cabin could respond to an early warning
             </p>
           </div>
         </div>
@@ -89,10 +89,10 @@ export const TurbulenceWidget: React.FC = () => {
         </div>
 
         <div className="bg-slate-900/80 p-3.5 rounded-xl border border-slate-800">
-          <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider block">AI PREDICTION & INTENSITY</span>
+          <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider block">SIMULATED INTENSITY</span>
           <div className="flex items-baseline space-x-2 mt-1 font-mono">
             <span className="text-base font-bold text-amber-300">{turbulence.intensity.toUpperCase()} TURBULENCE</span>
-            <span className="text-xs text-slate-400">({turbulence.confidence}% Conf)</span>
+            <span className="text-xs text-slate-400">({turbulence.confidence}% demo value)</span>
           </div>
         </div>
 
