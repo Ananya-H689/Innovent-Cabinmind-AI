@@ -18,6 +18,7 @@ export const PassengerView: React.FC = () => {
     passengerName: 'Ananya Iyer',
     flightClass: 'Business',
     comfortScore: 88,
+    dehydrationScore: 12,
     wellbeing: 'CALM',
     telemetry: {
       heartRate: 72,
