@@ -49,7 +49,7 @@ export function App() {
         <footer className="w-full border-t border-white/5 py-8 text-center text-xs font-mono text-slate-500 space-y-2 mt-auto pb-28">
           <p>© 2026 CABINMIND AI • Tata Technologies InnoVent-27 Concept Presentation</p>
           <p className="text-[10px] text-slate-600">
-            SIMULATION MODE ACTIVE • Standalone Browser-Based Edge AI Architecture • Drag & Drop Vercel Ready
+            SIMULATION MODE ACTIVE • Standalone Browser-Based Edge AI Architecture
           </p>
         </footer>
       </div>
